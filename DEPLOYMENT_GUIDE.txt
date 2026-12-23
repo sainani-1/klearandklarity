@@ -124,8 +124,9 @@ DB_USERNAME
 DB_PASSWORD
   Your Prisma database password
 
-The backend expects DB_URL, DB_USERNAME, and DB_PASSWORD.
-Do not paste a postgres:// URL into DB_URL. Use jdbc:postgresql://.
+The backend expects DB_URL, DB_USERNAME, and DB_PASSWORD. The application now
+also converts a Prisma postgres:// URL automatically, but the recommended value
+for Render is still the JDBC form above.
 
 AUTHENTICATION
 --------------
