@@ -3,25 +3,19 @@
 # Create the blueprint at https://render.com/blueprint, or push this file and pick
 # "New > Blueprint" in the dashboard. Paths are relative to the repo root.
 #
-# DATABASE: Render does not host MySQL. Create a free MySQL-compatible cluster first
-# (TiDB Cloud Starter needs no card) and fill in the DB_* values marked sync: false,
-# either in the dashboard or in a .env file next to this one.
+# DATABASE: The backend uses PostgreSQL. Create a PostgreSQL database and fill in
+# the DB_* values marked sync: false in the Render dashboard.
 #
-# runtime: native means Render's own build image does the work, so no Docker is
-# needed. backend/Dockerfile is an alternative if you would rather pin the JDK.
+# Render builds and runs the backend using backend/Dockerfile.
 
 services:
   - type: web
     name: klear-and-klarity-api
-    runtime: native
+    runtime: docker
     plan: free
     region: singapore
-    buildCommand: cd backend && bash ./mvnw -B -DskipTests package
-    # The free tier has 512 MB, so cap the heap and leave room for Metaspace and
-    # direct byte buffers. UseSerialGC keeps pause times short on a 0.1 CPU share.
-    startCommand: >-
-      java -Xmx320m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC
-      -jar backend/target/guidance-plus-1.0.0.jar
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
     healthCheckPath: /api/public/settings
     envVars:
       # These are the values the deployed app reads. Real environment variables win

@@ -8,16 +8,16 @@ You are deploying from the GitHub repo
 `https://github.com/sainani-1/klearandklarity` (branch `master`).
 
 ```
-            HTTPS                JDBC (MySQL)
+            HTTPS                JDBC (PostgreSQL)
   Browser ─────────► Cloudflare Pages ─────┐
   App     calls      (React SPA, /dist)    │  no, the SPA calls the API:
                                            ▼
-                            Render (Spring Boot) ──► TiDB Cloud (free MySQL)
+                            Render (Spring Boot) ──► PostgreSQL database
 ```
 
 - **Frontend** = static React build → **Cloudflare Pages** (free, Git-connected).
 - **Backend** = Spring Boot jar → **Render** (free web service, from `render.yaml`).
-- **Database** = MySQL → **TiDB Cloud** free Serverless cluster (Render does not host MySQL).
+- **Database** = PostgreSQL → a PostgreSQL database you provision separately.
 
 The two connect through two settings:
 - Frontend `VITE_API_URL` → the Render URL + `/api`
@@ -31,9 +31,9 @@ The two connect through two settings:
 ## Part 0 — Updating an existing deployment
 
 Use this if you **already have** Render + Cloudflare Pages running (old code)
-and just want to ship this updated repo. The DB still lives in TiDB; you do
-**not** need to recreate it — its credentials are stored in your Render service
-env vars.
+and just want to ship this updated repo. The DB still lives with your PostgreSQL
+provider; you do **not** need to recreate it — its credentials are stored in
+your Render service env vars.
 
 ### 0.1 Grab your existing values from Render
 1. Render → service `klear-and-klarity-api` → **Environment** tab.
@@ -78,33 +78,22 @@ Then continue with Parts 5 and 6 below for detail.
 
 ---
 
-## Part 1 — Create the free MySQL database (TiDB Cloud)
+## Part 1 — Set up a PostgreSQL database
 
-1. Sign up at https://tidbcloud.com (free "Serverless" tier, no card).
-2. **Create Cluster → Serverless → Starter**, pick the region closest to your
-   Render region (`singapore` is what `render.yaml` uses), create it.
-3. Open the cluster → **Connect** → **Connect with a SQL Client** / **General**.
-   Copy these values:
-   - **Host** — looks like `gateway01.ap-southeast-1.prod.aws.tidbcloud.com`
-   - **Port** — `4000`
-   - **User** — looks like `3Fk9aBx2.root`
-   - **Password** — click **Reset/Create Password** and copy it
-4. **Network access:** add `0.0.0.0/0` (allow all) so Render can connect.
-   TiDB Serverless by default only allows your current IP; Render's IPs change,
-   so all-IP is the simple option.
+1. Provision a PostgreSQL database with your chosen provider. Prefer a region
+   close to the Render service (`singapore` is configured in `render.yaml`).
+2. Copy the database **host**, **port**, **database name**, **username**, and
+   **password**. Configure the provider's network access so the Render service
+   can connect.
+3. Set `DB_URL` to a JDBC URL in this form (include `?sslmode=require` if your
+   provider requires TLS):
 
-Build the JDBC URL (keep it on one line):
+   ```
+   jdbc:postgresql://<host>:<port>/<database>
+   ```
 
-```
-jdbc:mysql://gateway01.<your-region>.prod.aws.tidbcloud.com:4000/klearity?sslMode=REQUIRED&serverTimezone=UTC&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
-```
-
-Notes:
-- Port **4000**, not 3306.
-- `sslMode=REQUIRED` — TiDB needs TLS; the backend's Hibernate `ddl-auto: update`
-  creates all tables automatically on first boot.
-
-Keep `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` handy for Part 2.
+4. Keep `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` handy for Part 2. Hibernate
+   creates/updates the schema on first boot.
 
 ---
 
@@ -122,9 +111,9 @@ Keep `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` handy for Part 2.
 
 ### Option B — Manual Web Service
 **New → Web Service** → repo → set:
-- **Runtime:** Native (or Docker, context `backend`)
-- **Build command:** `cd backend && bash ./mvnw -B -DskipTests package`
-- **Start command:** `java -Xmx320m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -jar backend/target/guidance-plus-1.0.0.jar`
+- **Runtime:** Docker
+- **Dockerfile path:** `backend/Dockerfile`
+- **Docker context:** `backend`
 - **Health check path:** `/api/public/settings`
 - Add the same environment variables below.
 
@@ -133,8 +122,8 @@ Keep `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` handy for Part 2.
 | Key | Value | Required? |
 | --- | --- | --- |
 | `DB_URL` | the JDBC URL from Part 1 | **Yes** |
-| `DB_USERNAME` | TiDB user, e.g. `3Fk9aBx2.root` | **Yes** |
-| `DB_PASSWORD` | TiDB password | **Yes** |
+| `DB_USERNAME` | PostgreSQL username | **Yes** |
+| `DB_PASSWORD` | PostgreSQL password | **Yes** |
 | `JWT_SECRET` | any long random string (blueprint auto-generates) | Yes |
 | `JWT_EXPIRATION_MINUTES` | `720` | default |
 | `CORS_ALLOWED_ORIGINS` | `https://<your-pages-project>.pages.dev` | **Yes** (set after Part 3) |
@@ -212,7 +201,7 @@ React Router deep links (`/career-tree`, `/admin/...`) work on refresh.
    - **"Cannot reach the server"** → `VITE_API_URL` is wrong; fix in Cloudflare
      and redeploy the Pages build.
    - **Backend 500 on start** → check Render logs; usually the DB URL/user/pass
-     or TiDB network access (0.0.0.0/0).
+     or PostgreSQL network access settings.
 
 ---
 
@@ -243,8 +232,7 @@ Once the Render URL works:
 | --- | --- |
 | Repo | `github.com/sainani-1/klearandklarity` (branch `master`) |
 | Frontend build | root `frontend`, cmd `npm run build`, output `dist` |
-| Backend build | `cd backend && bash ./mvnw -B -DskipTests package` |
-| Backend start | `java -jar backend/target/guidance-plus-1.0.0.jar` |
+| Backend runtime | Docker (`backend/Dockerfile`, context `backend`) |
 | Backend health | `GET /api/public/settings` |
 | Connect keys | FE `VITE_API_URL` ↔ BE `CORS_ALLOWED_ORIGINS` |
 
