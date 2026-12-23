@@ -3,8 +3,9 @@
 # Create the blueprint at https://render.com/blueprint, or push this file and pick
 # "New > Blueprint" in the dashboard. Paths are relative to the repo root.
 #
-# DATABASE: The backend uses PostgreSQL. Create a PostgreSQL database and fill in
-# the DB_* values marked sync: false in the Render dashboard.
+# DATABASE: The backend uses PostgreSQL. This project is currently configured for
+# Prisma Postgres, so provide the JDBC URL plus the separate database username and
+# password in the Render dashboard.
 #
 # Render builds and runs the backend using backend/Dockerfile.
 
@@ -47,3 +48,10 @@ services:
       # MAIL_PASSWORD are both present.
       - key: MAIL_VERIFICATION_REQUIRED
         value: ""
+      # LiveKit is required by the awareness meeting token endpoint.
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
