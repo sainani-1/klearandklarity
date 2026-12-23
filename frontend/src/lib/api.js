@@ -54,7 +54,7 @@ export function errorMessage(error, fallback = 'Something went wrong. Please try
   const data = error?.response?.data
   if (data?.message) return data.message
   if (error?.code === 'ERR_NETWORK') {
-    return 'Cannot reach the server. Is the backend running on port 8080?'
+    return 'Cannot reach the server. Check your internet connection and try again.'
   }
   return fallback
 }

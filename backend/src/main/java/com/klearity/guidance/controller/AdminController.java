@@ -14,6 +14,7 @@ import com.klearity.guidance.service.OnboardingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,7 @@ public class AdminController {
     private final CareerService careerService;
     private final DiscussionService discussionService;
     private final ContactService contactService;
+    private final com.klearity.guidance.service.RegistrationImportService registrationImportService;
 
     // ------------------------------------------------------------------ dashboard
 
@@ -90,6 +92,19 @@ public class AdminController {
     public Map<String, Boolean> deleteUser(@PathVariable Long id) {
         adminService.deleteUser(id);
         return Map.of("deleted", true);
+    }
+
+    // Direct admin-only data routes; intentionally not linked in the admin navigation.
+    @PostMapping(value = "/data/registrations/upload", consumes = "multipart/form-data")
+    public Map<String, Object> uploadRegistrations(@RequestParam("file") MultipartFile file) {
+        return registrationImportService.importWorkbook(file);
+    }
+
+    @GetMapping("/data/registrations")
+    public List<UserDtos.AdminUserResponse> importedRegistrations(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String role) {
+        return adminService.registrations(search, role);
     }
 
     @PostMapping("/registrations/{id}/set-password")

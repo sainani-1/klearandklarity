@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -23,6 +23,8 @@ import Discussion from './pages/Discussion'
 import DiscussionPost from './pages/DiscussionPost'
 import Profile from './pages/Profile'
 import PublicProfile from './pages/PublicProfile'
+import Awareness from './pages/Awareness'
+import Meeting from './pages/Meeting'
 import NotFound from './pages/NotFound'
 
 import AdminLayout from './pages/admin/AdminLayout'
@@ -35,9 +37,13 @@ import AdminCareers from './pages/admin/AdminCareers'
 import AdminDiscussion from './pages/admin/AdminDiscussion'
 import AdminMessages from './pages/admin/AdminMessages'
 import AdminSettings from './pages/admin/AdminSettings'
+import AdminAwareness from './pages/admin/AdminAwareness'
+import { AdminRegistrationImport, AdminImportedRegistrations } from './pages/admin/AdminRegistrationData'
 
 export default function App() {
   const { isLoggedIn } = useAuth()
+  const location = useLocation()
+  const isMeetingRoom = location.pathname.startsWith('/meeting/')
 
   return (
     <div className="app-shell flex min-h-screen flex-col">
@@ -116,6 +122,8 @@ export default function App() {
             }
           />
           <Route path="/users/:id" element={<ProtectedRoute><PublicProfile /></ProtectedRoute>} />
+          <Route path="/awareness" element={<ProtectedRoute><Awareness /></ProtectedRoute>} />
+          <Route path="/meeting/:meetingId" element={<ProtectedRoute><Meeting /></ProtectedRoute>} />
 
           {/* admin only */}
           <Route
@@ -135,6 +143,10 @@ export default function App() {
             <Route path="discussion" element={<AdminDiscussion />} />
             <Route path="messages" element={<AdminMessages />} />
             <Route path="settings" element={<AdminSettings />} />
+            <Route path="awareness" element={<AdminAwareness />} />
+            {/* Direct admin-only data URLs; intentionally not shown in the sidebar. */}
+            <Route path="data/registrations/upload" element={<AdminRegistrationImport />} />
+            <Route path="data/registrations" element={<AdminImportedRegistrations />} />
           </Route>
 
           <Route path="/404" element={<NotFound />} />
@@ -142,7 +154,7 @@ export default function App() {
         </Routes>
       </main>
       {isLoggedIn && <CareerGuideBot />}
-      <Footer />
+      {!isMeetingRoom && <Footer />}
     </div>
   )
 }

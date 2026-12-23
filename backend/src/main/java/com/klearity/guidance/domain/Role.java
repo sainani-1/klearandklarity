@@ -11,5 +11,6 @@ package com.klearity.guidance.domain;
 public enum Role {
     STUDENT,
     EMPLOYEE,
+    AWARENESS,
     ADMIN
 }

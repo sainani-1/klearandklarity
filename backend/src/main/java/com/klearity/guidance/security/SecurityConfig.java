@@ -19,6 +19,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -81,9 +82,15 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> origins = Arrays.stream(props.getCors().getAllowedOrigins().split(","))
-                .map(String::trim).filter(s -> !s.isEmpty()).toList();
-        config.setAllowedOrigins(origins);
+        List<String> origins = new ArrayList<>(Arrays.stream(props.getCors().getAllowedOrigins().split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).toList());
+        // Native shells send their own origins, which are not websites and so can
+        // never appear in CORS_ALLOWED_ORIGINS. Electron uses app://local; the
+        // Capacitor WebView uses https://localhost on Android and
+        // capacitor://localhost on iOS. Without these the apps get a 403
+        // "Invalid CORS request" even though the deployed API URL is correct.
+        origins.addAll(List.of("app://local", "https://localhost", "capacitor://localhost"));
+        config.setAllowedOrigins(origins.stream().distinct().toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Authorization"));
