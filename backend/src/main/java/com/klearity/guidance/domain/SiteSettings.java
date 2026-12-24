@@ -40,4 +40,10 @@ public class SiteSettings {
 
     @Column(name = "logo_path", length = 300)
     private String logoPath;
+
+    @Column(name = "theme_key", length = 80)
+    private String themeKey;
+
+    @Column(name = "ui_style_key", length = 80)
+    private String uiStyleKey;
 }

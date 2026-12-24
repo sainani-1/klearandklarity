@@ -14,6 +14,8 @@ const FALLBACK = {
   contactPhone: '',
   address: '',
   logoPath: '/logo.jpeg',
+  themeKey: 'nocturne',
+  uiStyleKey: 'nocturne-editorial',
 }
 
 export default function AdminSettings() {

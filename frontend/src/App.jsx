@@ -38,6 +38,8 @@ import AdminDiscussion from './pages/admin/AdminDiscussion'
 import AdminMessages from './pages/admin/AdminMessages'
 import AdminSettings from './pages/admin/AdminSettings'
 import AdminAwareness from './pages/admin/AdminAwareness'
+import AdminThemes from './pages/admin/AdminThemes'
+import AdminUiStyles from './pages/admin/AdminUiStyles'
 import { AdminRegistrationImport, AdminImportedRegistrations } from './pages/admin/AdminRegistrationData'
 
 export default function App() {
@@ -143,7 +145,10 @@ export default function App() {
             <Route path="discussion" element={<AdminDiscussion />} />
             <Route path="messages" element={<AdminMessages />} />
             <Route path="settings" element={<AdminSettings />} />
+            <Route path="themes" element={<AdminThemes />} />
+            <Route path="ui-style" element={<AdminUiStyles />} />
             <Route path="awareness" element={<AdminAwareness />} />
+            <Route path="awarness" element={<AdminAwareness />} />
             {/* Direct admin-only data URLs; intentionally not shown in the sidebar. */}
             <Route path="data/registrations/upload" element={<AdminRegistrationImport />} />
             <Route path="data/registrations" element={<AdminImportedRegistrations />} />

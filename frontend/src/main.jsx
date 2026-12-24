@@ -6,6 +6,11 @@ import { AuthProvider } from './lib/auth.jsx'
 import { SettingsProvider } from './lib/settings.jsx'
 import './index.css'
 
+// The visual system is intentionally single-theme. Remove the legacy flag
+// before the first paint so an old saved dark preference cannot flash onscreen.
+document.documentElement.classList.remove('dark')
+localStorage.removeItem('klearity-theme')
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

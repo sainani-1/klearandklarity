@@ -27,7 +27,9 @@ public record PublicDtos() {
             String contactEmail,
             String contactPhone,
             String address,
-            String logoPath
+            String logoPath,
+            String themeKey,
+            String uiStyleKey
     ) {
     }
 
@@ -38,7 +40,9 @@ public record PublicDtos() {
             @Email @Size(max = 190) String contactEmail,
             @Size(max = 40) String contactPhone,
             @Size(max = 400) String address,
-            @Size(max = 300) String logoPath
+            @Size(max = 300) String logoPath,
+            @Size(max = 80) String themeKey,
+            @Size(max = 80) String uiStyleKey
     ) {
     }
 

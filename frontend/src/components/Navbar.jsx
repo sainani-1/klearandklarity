@@ -15,7 +15,6 @@ export default function Navbar() {
   const { companyName } = useSettings()
   const [open, setOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [theme, setTheme] = useState(() => localStorage.getItem('klearity-theme') || 'light')
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -25,11 +24,11 @@ export default function Navbar() {
   }, [location.pathname])
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('klearity-theme', theme)
-  }, [theme])
-
-  const toggleTheme = () => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+    // Klearity uses one art-directed theme. Clear any previous dark-mode flag
+    // saved by older builds so the new system stays visually consistent.
+    document.documentElement.classList.remove('dark')
+    localStorage.removeItem('klearity-theme')
+  }, [])
 
   const dashboardLinks = isLoggedIn
     ? [
@@ -84,15 +83,6 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="theme-toggle"
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            >
-              <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-            </button>
             {isLoggedIn ? (
               <div className="relative">
                 <button
@@ -187,10 +177,6 @@ export default function Navbar() {
               </NavLink>
             ))}
             <div className="my-2 border-t border-slate-200" />
-            <button type="button" onClick={toggleTheme} className="theme-toggle w-full justify-center">
-              <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-              {theme === 'dark' ? 'Light theme' : 'Dark theme'}
-            </button>
             {isLoggedIn ? (
               <>
                 <p className="px-3 pb-1 text-xs text-slate-500">

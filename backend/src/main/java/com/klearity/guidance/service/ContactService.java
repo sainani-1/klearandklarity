@@ -80,11 +80,13 @@ public class ContactService {
         SiteSettings s = settingsRepository.findById(SETTINGS_ID).orElse(null);
         if (s == null) {
             return new PublicDtos.SettingsResponse("Klear And Klarity",
-                    "Career clarity for every student", null, null, null, null, "/logo.jpeg");
+                    "Career clarity for every student", null, null, null, null, "/logo.jpeg", "nocturne", "nocturne-editorial");
         }
         return new PublicDtos.SettingsResponse(
                 s.getCompanyName(), s.getTagline(), s.getAboutText(),
-                s.getContactEmail(), s.getContactPhone(), s.getAddress(), s.getLogoPath());
+                s.getContactEmail(), s.getContactPhone(), s.getAddress(), s.getLogoPath(),
+                s.getThemeKey() == null ? "nocturne" : s.getThemeKey(),
+                s.getUiStyleKey() == null ? "nocturne-editorial" : s.getUiStyleKey());
     }
 
     @Transactional
@@ -100,11 +102,15 @@ public class ContactService {
         s.setContactPhone(blankToNull(request.contactPhone()));
         s.setAddress(blankToNull(request.address()));
         s.setLogoPath(blankToNull(request.logoPath()));
+        s.setThemeKey(blankToNull(request.themeKey()) == null ? "nocturne" : request.themeKey().trim());
+        s.setUiStyleKey(blankToNull(request.uiStyleKey()) == null ? "nocturne-editorial" : request.uiStyleKey().trim());
         settingsRepository.save(s);
 
         return new PublicDtos.SettingsResponse(
                 s.getCompanyName(), s.getTagline(), s.getAboutText(),
-                s.getContactEmail(), s.getContactPhone(), s.getAddress(), s.getLogoPath());
+                s.getContactEmail(), s.getContactPhone(), s.getAddress(), s.getLogoPath(),
+                s.getThemeKey() == null ? "nocturne" : s.getThemeKey(),
+                s.getUiStyleKey() == null ? "nocturne-editorial" : s.getUiStyleKey());
     }
 
     private String blankToNull(String value) {

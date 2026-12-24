@@ -10,6 +10,9 @@ const LINKS = [
   { to: '/admin/careers', label: 'Careers', icon: '🌱' },
   { to: '/admin/discussion', label: 'Discussion', icon: '💬' },
   { to: '/admin/messages', label: 'Inbox', icon: '📨' },
+  { to: '/admin/themes', label: 'Website theme', icon: '🎨' },
+  { to: '/admin/ui-style', label: 'Change UI style', icon: '▦' },
+  { to: '/admin/awarness', label: 'Awareness sessions', icon: '🎙️' },
   { to: '/admin/settings', label: 'Settings', icon: '⚙️' },
 ]
 

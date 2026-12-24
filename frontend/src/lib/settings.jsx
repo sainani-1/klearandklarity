@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import api from './api'
+import { applyTheme, DEFAULT_THEME } from './themes'
+import { applyUiStyle, DEFAULT_UI_STYLE } from './uiStyles'
 
 const DEFAULTS = {
   companyName: 'Klear And Klarity',
@@ -9,6 +11,8 @@ const DEFAULTS = {
   contactPhone: '',
   address: '',
   logoPath: '/logo.jpeg',
+  themeKey: DEFAULT_THEME.key,
+  uiStyleKey: DEFAULT_UI_STYLE.key,
 }
 
 const SettingsContext = createContext(null)
@@ -33,6 +37,14 @@ export function SettingsProvider({ children }) {
   useEffect(() => {
     refresh()
   }, [refresh])
+
+  useEffect(() => {
+    applyTheme(settings.themeKey)
+  }, [settings.themeKey])
+
+  useEffect(() => {
+    applyUiStyle(settings.uiStyleKey)
+  }, [settings.uiStyleKey])
 
   // The settings are spread flat so pages can read `useSettings().companyName`,
   // with `refresh` attached for the admin screen that edits them.
